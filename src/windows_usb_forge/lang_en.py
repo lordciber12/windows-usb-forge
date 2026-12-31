@@ -92,3 +92,8 @@ EN.update({
     "write.done": "Done. Safely eject the USB drive before removing it.",
     "write.failed": "Failed: a step returned an error. The USB drive may be unusable; see the messages above.",
 })
+
+
+from .lang_gui import GUI_EN  # noqa: E402
+
+EN.update(GUI_EN)

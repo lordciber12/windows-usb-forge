@@ -92,3 +92,8 @@ ES.update({
     "write.done": "Listo. Expulsa la unidad USB de forma segura antes de quitarla.",
     "write.failed": "Falló: un paso devolvió un error. La unidad USB puede quedar inutilizable; revisa los mensajes anteriores.",
 })
+
+
+from .lang_gui import GUI_ES  # noqa: E402
+
+ES.update(GUI_ES)

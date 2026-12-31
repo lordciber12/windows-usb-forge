@@ -45,6 +45,7 @@ def build_parser():
     o = sub.add_parser("open-download", parents=[common], help=t("cli.help.open"))
     o.add_argument("--windows", choices=("10", "11"), default="11")
     o.add_argument("--open", action="store_true", help="open in your browser")
+    sub.add_parser("gui", parents=[common], help=t("cli.help.gui"))
     sub.add_parser("version", parents=[common])
     return p
 
@@ -142,6 +143,9 @@ def main(argv=None, platform=None, input_fn=input):
     if a.cmd == "version":
         print("windows-usb-forge " + __version__)
         return EXIT_OK
+    if a.cmd == "gui":
+        from . import gui
+        return gui.launch(lang)
     if a.cmd == "write":
         from .cli_write import cmd_write
         return cmd_write(a, lang, platform, input_fn)
