@@ -61,6 +61,7 @@ class App(tk.Tk):
         except tk.TclError:
             pass
         theme.apply_ttk(self)
+        self.services = {}  # page controllers; survive a language switch (tests may pre-seed fakes)
         self.pages, self.current_page, self._moving, self._slide_job = {}, None, False, None
         self._build_chrome()
         self.toast = Toast(self)
@@ -144,6 +145,12 @@ class App(tk.Tk):
             if key == "welcome":
                 from .pages.welcome import WelcomePage
                 cls = WelcomePage
+            elif key == "readiness":
+                from .pages.readiness import ReadinessPage
+                cls = ReadinessPage
+            elif key == "iso":
+                from .pages.iso import IsoPage
+                cls = IsoPage
             else:
                 cls = PlaceholderPage
             self.pages[key] = cls(self.content, self, key)

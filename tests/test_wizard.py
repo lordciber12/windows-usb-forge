@@ -83,8 +83,7 @@ class NavigationTests(unittest.TestCase):
         self.assertEqual(c.visible_steps()[1], "readiness")
         c.next()
         self.assertEqual(c.step, "readiness")
-        self.assertFalse(c.can_next())
-        c.state.readiness = object()
+        self.assertTrue(c.can_next())  # informational and skippable: no report needed
         self.assertTrue(c.next())
         self.assertEqual(c.step, "iso")
 
