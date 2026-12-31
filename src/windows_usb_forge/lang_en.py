@@ -97,3 +97,7 @@ EN.update({
 from .lang_gui import GUI_EN  # noqa: E402
 
 EN.update(GUI_EN)
+
+from .lang_pages import PAGES_EN  # noqa: E402
+
+EN.update(PAGES_EN)

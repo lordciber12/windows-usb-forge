@@ -4,7 +4,7 @@ Free, open-source (MIT) tool for Windows and Linux that makes a bootable **Windo
 
 No telemetry, no accounts, no credentials, no payments. No Windows ISO or key is bundled; there is no activation tooling.
 
-> **Status: v0.1 step 2A – engine, CLI and a GUI foundation (main window, theme, widgets, wizard logic, Welcome page; the other pages are placeholders).** Open it with `python -m windows_usb_forge` (needs tkinter and a display) or `windows-usb-forge gui`; the GUI starts in simulation mode. Everything is unit-tested with fake command runners and simulated device lists. **Not yet verified:** a real USB write, a real Windows ISO, readiness collection on a real Windows PC, a real DISM / wimlib split, or an actual boot. Treat it as pre-release. Writing a USB erases it: use the dry run first.
+> **Status: v0.1 step 2B-1 – engine, CLI and a GUI with the Welcome, PC check and ISO pages (the USB, Create and Done pages are still placeholders).** Open it with `python -m windows_usb_forge` (needs tkinter and a display) or `windows-usb-forge gui`; the GUI starts in simulation mode. Everything is unit-tested with fake command runners and simulated device lists. **Not yet verified:** a real USB write, a real Windows ISO, readiness collection on a real Windows PC, a real DISM / wimlib split, or an actual boot. The screenshots in `docs/screenshots/` are rendered with simulated data (`tools/screenshot.py`), not from a real PC or ISO. Treat it as pre-release. Writing a USB erases it: use the dry run first.
 
 ## What it does
 

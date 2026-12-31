@@ -67,7 +67,7 @@ class WizardController(object):
         if step == "welcome":
             return s.version in ("10", "11")
         if step == "readiness":
-            return s.readiness is not None
+            return True  # informational page: never blocks the wizard
         if step == "iso":
             return self.iso_ready()
         if step == "usb":
