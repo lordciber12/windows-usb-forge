@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "windows-usb-forge"
+version = "0.1.0"
+description = "Make a bootable Windows 10/11 USB from an official Microsoft ISO, with a PC readiness report. Standard library only."
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+authors = [{name = "Anthony Atencio / ElementX Corporation"}]
+dependencies = []
+keywords = ["windows", "usb", "installer", "iso", "bootable", "windows-11"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Environment :: X11 Applications",
+    "Topic :: System :: Installation/Setup",
+]
+
+[project.urls]
+Homepage = "https://github.com/lordciber12/windows-usb-forge"
+
+[project.scripts]
+windows-usb-forge = "windows_usb_forge.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,5 @@
+# Template: copy to .github/FUNDING.yml once real accounts exist.
+# Replace the TODO values with real handles; do not commit placeholders as live config.
+# github: TODO        # GitHub Sponsors username
+# ko_fi: TODO         # Ko-fi username
+# custom: ["TODO"]    # e.g. a PayPal link
