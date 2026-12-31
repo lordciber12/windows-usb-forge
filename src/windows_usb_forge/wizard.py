@@ -38,6 +38,7 @@ class WizardState:
     write_done: int = 0
     write_partial: float = 0.0
     write_text: str = ""
+    write_simulated: bool = True           # was the last/current run a simulation?
 
 
 class WizardController(object):
