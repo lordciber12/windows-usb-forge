@@ -36,6 +36,22 @@ class GuiI18nTests(unittest.TestCase):
         for k in ("welcome.win11.text", "welcome.win10.text", "chip.match", "chip.mismatch", "chip.not_compared"):
             self.assertIn(k, STRINGS["es"])
 
+    def test_usb_write_done_keys_in_both_languages_with_same_placeholders(self):
+        import string
+        from windows_usb_forge.lang_usb import USB_EN, USB_ES
+        self.assertEqual(sorted(USB_EN), sorted(USB_ES))
+        self.assertGreater(len(USB_EN), 45)
+        fmt = string.Formatter()
+        for k in USB_EN:
+            en = {n for _, n, _, _ in fmt.parse(USB_EN[k]) if n}
+            es = {n for _, n, _, _ in fmt.parse(USB_ES[k]) if n}
+            self.assertEqual(en, es, k)
+            self.assertTrue(USB_EN[k].strip() and USB_ES[k].strip(), k)
+            self.assertIn(k, STRINGS["en"])
+            self.assertIn(k, STRINGS["es"])
+        for ph in ("prepare", "copy", "split", "sync"):
+            self.assertIn("write.phase." + ph, STRINGS["es"])
+
 
 if __name__ == "__main__":
     unittest.main()

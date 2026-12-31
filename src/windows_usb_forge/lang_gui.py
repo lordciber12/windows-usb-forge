@@ -29,7 +29,7 @@ GUI_EN = {
     "chip.warn": "Check",
     "chip.fail": "Problem",
     "done.title": "Your USB drive is ready",
-    "done.boot_menu": "Plug it into the target PC, restart and press the boot menu key right after power on (often F12, F11, F10, Esc or F8; Dell F12, HP Esc or F9, Lenovo F12 or Fn+F12, ASUS F8 or Esc, Acer F12).",
+    "done.boot_menu": "Plug it into the target PC, restart and press the boot menu key right after power on. The key depends on the maker; the common ones are listed below.",
     "done.uefi": "Choose the entry that starts with UEFI and the name of your USB drive. Use the legacy or non-UEFI entry only for old BIOS-only PCs.",
     "done.no_bypass": "This tool does not bypass TPM, Secure Boot or CPU checks. If Windows 11 setup says the PC is not supported, fix it in the firmware setup or use Windows 10.",
 }
@@ -63,7 +63,7 @@ GUI_ES = {
     "chip.warn": "Revisar",
     "chip.fail": "Problema",
     "done.title": "Tu unidad USB está lista",
-    "done.boot_menu": "Conéctala al PC de destino, reinicia y pulsa la tecla del menú de arranque justo al encender (suele ser F12, F11, F10, Esc o F8; Dell F12, HP Esc o F9, Lenovo F12 o Fn+F12, ASUS F8 o Esc, Acer F12).",
+    "done.boot_menu": "Conéctala al PC de destino, reinicia y pulsa la tecla del menú de arranque justo al encender. La tecla depende de la marca; abajo están las más habituales.",
     "done.uefi": "Elige la entrada que empieza por UEFI y el nombre de tu USB. Usa la entrada heredada o no UEFI solo en PC antiguos con BIOS.",
     "done.no_bypass": "Esta herramienta no evita las comprobaciones de TPM, Secure Boot ni CPU. Si la instalación de Windows 11 dice que el PC no es compatible, corrígelo en la configuración del firmware o usa Windows 10.",
 }

@@ -32,6 +32,14 @@ class Page(tk.Frame):
     def on_show(self):
         """Called after the page became visible."""
 
+    def next_enabled(self):
+        """True/False overrides the wizard's can_next() for the Next button; None keeps the wizard's rule."""
+        return None
+
+    def intercept_next(self):
+        """Called when Next is pressed. Return True to consume it (e.g. after opening a confirmation)."""
+        return False
+
     def title_block(self, title, subtitle=""):
         tk.Label(self, text=title, bg=C["bg"], fg=C["text"], font=font(22, "bold"), anchor="w").pack(
             fill="x", padx=36, pady=(30, 4))
@@ -151,6 +159,15 @@ class App(tk.Tk):
             elif key == "iso":
                 from .pages.iso import IsoPage
                 cls = IsoPage
+            elif key == "usb":
+                from .pages.usb import UsbPage
+                cls = UsbPage
+            elif key == "write":
+                from .pages.write import WritePage
+                cls = WritePage
+            elif key == "done":
+                from .pages.done import DonePage
+                cls = DonePage
             else:
                 cls = PlaceholderPage
             self.pages[key] = cls(self.content, self, key)
@@ -192,7 +209,8 @@ class App(tk.Tk):
         """Update Back/Next availability; pages call this after their state changes."""
         ctl = self.controller
         self.back_btn.set_enabled(ctl.can_back())
-        self.next_btn.set_enabled(ctl.can_next())
+        override = self.current_page.next_enabled() if self.current_page is not None else None
+        self.next_btn.set_enabled(ctl.can_next() if override is None else override)
         last = ctl.step == "done"
         if last:
             self.next_btn.pack_forget()
@@ -200,7 +218,11 @@ class App(tk.Tk):
             self.next_btn.pack(side="right")
 
     def go_next(self):
-        if not self._moving and self.controller.next():
+        if self._moving:
+            return
+        if self.current_page is not None and self.current_page.intercept_next():
+            return
+        if self.controller.next():
             self.show_step(direction=1)
 
     def go_back(self):

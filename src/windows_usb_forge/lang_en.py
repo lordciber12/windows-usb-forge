@@ -101,3 +101,7 @@ EN.update(GUI_EN)
 from .lang_pages import PAGES_EN  # noqa: E402
 
 EN.update(PAGES_EN)
+
+from .lang_usb import USB_EN  # noqa: E402
+
+EN.update(USB_EN)
