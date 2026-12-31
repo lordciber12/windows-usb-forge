@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.0 - pre-release (docs, packaging, release prep)
+
+First tagged version, once the maintainer decides to release; it contains everything in the entries below (engine, CLI and the six-page GUI).
+
+- Docs: `README.md` (English) and `README.es.md` (Spanish), cross-linked, with safety model, readiness limits, FAT32 / `install.wim` split, "Verified vs NOT verified", prior art, roadmap and support placeholders (no real links yet). New `docs/HOW_IT_WORKS.md`, `docs/PACKAGING.md`, `SECURITY.md`, `CONTRIBUTING.md`, `ci/FUNDING.yml.example`.
+- Packaging: `pyproject.toml` metadata (classifiers, URLs); `tools/build_release.py` builds a source zip and `SHA256SUMS` in `dist/` (git-ignored); optional PyInstaller recipe documented only (not built or tested).
+- `tools/make_mockups.py`: placeholder SVGs for pages without a screenshot (none needed today).
+- `tests/test_docs.py`: README links point at existing files; release builder and version consistency.
+- No TPM / Secure Boot bypass in this version.
+- Not verified: real USB write, real Windows, real ISO, real DISM / wimlib / 7z, a real boot, Python 3.8, human visual review, CI.
+
 ## Unreleased (step 2B-2: USB, Create and Done pages)
 
 - USB page (`gui/pages/usb.py`, logic in `gui/ctl_usb.py`): cards with size, model and bus for the drives `devices.split_candidates()` accepts (never the system disk, never internal disks, never smaller than the ISO plus margin; the GUI never passes `allow_fixed_disk`). Nothing is preselected. Refresh button (listing runs in a worker thread), an illustrated empty state, and a visible Simulation switch that shares its state with the window header (still locked ON by `WINDOWS_USB_FORGE_SIMULATE=1`). Selecting a card and pressing Next opens a `DarkModal` that enables Confirm only when the exact device id is typed; there is no yes / yes-to-all. Every visit to the page clears an earlier confirmation.
@@ -26,7 +37,7 @@
 - Logo: `assets/logo.svg`, `assets/logo.png` (made by `tools/make_logo.py`, pure Python) and a runtime window icon (`gui/icon.py`). `tools/screenshot.py` renders `docs/screenshots/page-1-welcome.png`.
 - EN + ES GUI strings; tests for easing/blend, wizard gating, PNG validity, launch fallbacks and a GUI smoke test (skipped without tkinter or a display).
 
-## 0.1.0 - unreleased (step 1: engine, no GUI)
+## Step 1: engine, no GUI
 
 - ISO inspection (`isoinfo`): pure-Python ISO9660/UDF detection plus file listing through `7z` or `bsdtar`.
 - SHA-256 check against the hash the user copies from Microsoft's page (`verify`).

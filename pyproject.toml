@@ -11,6 +11,18 @@ requires-python = ">=3.8"
 license = {text = "MIT"}
 authors = [{name = "Anthony Atencio / ElementX Corporation"}]
 dependencies = []
+keywords = ["windows", "usb", "installer", "iso", "bootable", "windows-11"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Environment :: X11 Applications",
+    "Topic :: System :: Installation/Setup",
+]
+
+[project.urls]
+Homepage = "https://github.com/lordciber12/windows-usb-forge"
 
 [project.scripts]
 windows-usb-forge = "windows_usb_forge.cli:main"

@@ -1,66 +1,166 @@
+<p align="center"><img src="assets/logo.png" alt="Windows USB Forge logo" width="128"></p>
+
 # Windows USB Forge
 
-Free, open-source (MIT) tool for Windows and Linux that makes a bootable **Windows 10/11 installer USB from an official Microsoft ISO**, and tells you **before you install** whether the target PC is ready for Windows 11.
+**English** · [Español](README.es.md)
 
-No telemetry, no accounts, no credentials, no payments. No Windows ISO or key is bundled; there is no activation tooling.
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue)
+![Platform: Windows | Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey)
 
-> **Status: v0.1 step 2B-2 – engine, CLI and a GUI with all pages: Welcome, PC check, ISO, USB, Create and Done.** Open it with `python -m windows_usb_forge` (needs tkinter and a display) or `windows-usb-forge gui`; the GUI starts in simulation mode. Everything is unit-tested with fake command runners and simulated device lists. **Not yet verified:** a real USB write from the GUI (the Create page is only tested with a simulated plan and a fake executor), a real Windows ISO, readiness collection on a real Windows PC, a real DISM / wimlib split, or an actual boot. The screenshots in `docs/screenshots/` are rendered with simulated data (`tools/screenshot.py`), not from a real PC or ISO. Treat it as pre-release. Writing a USB erases it: use the dry run first.
+Free, open-source (MIT) tool for Windows and Linux that makes a bootable **Windows 10/11 installer USB from an official Microsoft ISO**, and tells you **before you install** whether the PC is ready for Windows 11.
 
-## What it does
+No telemetry, no accounts, no credentials, no payments. No Windows ISO is bundled and there is no activation or key tooling.
 
-1. **Official ISO only.** `open-download` prints (or, with `--open`, opens) Microsoft's page: <https://www.microsoft.com/software-download/windows11> or `/windows10`. You choose edition and language and download the ISO. Microsoft's direct links are generated per session and expire, so the tool does not scrape or emulate them. Only `microsoft.com` addresses are ever opened.
-2. **Hash check.** You paste the SHA-256 from the page's "Verify your download" section; `verify` compares it with the file (case, spaces and colons are ignored). The tool never invents or fetches hashes. States: matches / MISMATCH / not compared.
-3. **PC readiness report** (`readiness`, run it on the target PC; `--json` available, English and Spanish): TPM 2.0, Secure Boot, UEFI, RAM ≥ 4 GB, storage ≥ 64 GB, 64-bit, CPU hint, each pass/warn/fail with a plain-language fix. It reports only what it could read. Microsoft's full list of supported CPUs is **not** checked (the CPU line is a hint), and a good report is not a guarantee that Windows 11 installs.
-4. **install.wim handling.** FAT32 is used because it boots on any UEFI PC, but files must be under 4 GiB. If `install.wim` is larger (or its size is unknown), it is split into `install.swm` parts of 3800 MiB with `wimlib-imagex split` (Linux) or `dism /Split-Image` (Windows). The tool reports missing prerequisites (for example `wimlib-imagex`) with install hints. (An NTFS + UEFI:NTFS layout is an alternative; it is not implemented.)
-5. **Safe write.** The system/boot disk is never offered (anything mounting `/`, `/boot`, `/home`, swap, the live medium, LUKS/LVM stacks on it; on Windows IsBoot/IsSystem or the disk holding the system drive). Internal disks are refused unless you pass `--allow-fixed-disk`. You must type the exact device id (`/dev/sdb` or `PhysicalDrive2`); there is no default and no "yes to all". The tool never elevates itself; if root/administrator rights are missing it says so.
+> **Pre-release (v0.1.0).** Everything is covered by unit tests that use fake command runners and simulated device lists, plus a GUI smoke test under a virtual display. It has **not** been tried on a real USB stick, a real Windows PC or a real Microsoft ISO. See [Verified vs NOT verified](#verified-vs-not-verified). Writing a USB erases it: use the dry run first.
 
-## Install and use
+## Features
 
-Python ≥ 3.8, standard library only.
+- Graphical wizard (Tkinter, English/Spanish) with six pages: Welcome, PC check, ISO, USB, Create, Done. Command line for every step.
+- Opens Microsoft's official download page (microsoft.com only); you download the ISO yourself.
+- SHA-256 check against the hash you paste from Microsoft's "Verify your download" section.
+- PC readiness report for Windows 11: TPM 2.0, Secure Boot, UEFI, RAM, storage, 64-bit, CPU hint.
+- Splits an `install.wim` larger than 4 GiB so it fits on a FAT32 stick that boots on any UEFI PC.
+- Safe USB selection and typed-id confirmation; dry run / simulation by default.
+- Standard library only. No network calls of its own.
+
+## How it works
+
+1. **Get the ISO** from Microsoft (`open-download` or the ISO page of the GUI).
+2. **Verify it** by pasting Microsoft's SHA-256.
+3. **Check the PC** you will install on (`readiness`).
+4. **Pick the USB** from the safe list and type its exact id.
+5. **Create**: partition GPT, format FAT32, copy the ISO contents, split `install.wim` if needed. Details: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
+
+## Screenshots
+
+These are real renderings of the actual GUI (label: **screenshot**) taken under a virtual display by `tools/screenshot.py`. They use **simulated data** (made-up PC facts, ISO and USB drives); nothing was read from a real PC or ISO. No human has reviewed them visually yet.
+
+| | |
+|---|---|
+| ![screenshot: Welcome](docs/screenshots/page-1-welcome.png) <br> screenshot: 1 Welcome | ![screenshot: PC check](docs/screenshots/page-2-readiness.png) <br> screenshot: 2 PC check |
+| ![screenshot: ISO](docs/screenshots/page-3-iso.png) <br> screenshot: 3 ISO and hash | ![screenshot: USB](docs/screenshots/page-4-usb.png) <br> screenshot: 4 USB |
+| ![screenshot: Create](docs/screenshots/page-5-write.png) <br> screenshot: 5 Create | ![screenshot: Done](docs/screenshots/page-6-done.png) <br> screenshot: 6 Done |
+
+All six pages have a screenshot, so no mockups are shipped. `tools/make_mockups.py` can generate a labelled placeholder SVG ("mockup / illustration, not a screenshot") into `docs/mockups/` for any page that lacks a screenshot.
+
+## Install
+
+Python 3.8 or newer. No third-party packages. The GUI needs Tkinter and a display; the CLI does not.
 
 ```
-pip install .            # or run from a checkout: PYTHONPATH=src python -m windows_usb_forge
-windows-usb-forge open-download --windows 11
+pip install .
+python -m windows_usb_forge          # opens the GUI (same as: windows-usb-forge gui)
+```
+
+You can also run from a checkout without installing: `PYTHONPATH=src python -m windows_usb_forge`.
+
+Writing a drive needs **administrator rights (Windows) or root (Linux)**. The tool never elevates itself: start it from an elevated terminal / with `sudo` (on Linux, `sudo` may drop your display variables; the CLI does not need them). The GUI starts in simulation mode.
+
+## Command line
+
+Every command accepts `--lang en|es`.
+
+```
+windows-usb-forge version
+windows-usb-forge open-download --windows 11 [--open]     # prints (or opens) Microsoft's page
 windows-usb-forge verify Win11.iso --sha256 <hash from Microsoft>
-windows-usb-forge inspect Win11.iso
-windows-usb-forge readiness            # on the target PC
-windows-usb-forge list-devices --iso Win11.iso
-windows-usb-forge write Win11.iso /dev/sdb --sha256 <hash>          # dry run: prints the plan
+windows-usb-forge inspect Win11.iso [--wim PATH] [--json]
+windows-usb-forge readiness [--json]                      # run it ON the target PC
+windows-usb-forge list-devices --iso Win11.iso [--all] [--json]
+windows-usb-forge write Win11.iso /dev/sdb --sha256 <hash>          # dry run: prints the plan only
 windows-usb-forge write Win11.iso /dev/sdb --sha256 <hash> --write  # asks you to type /dev/sdb
+windows-usb-forge write Win11.iso PhysicalDrive2 --sha256 <hash>    # Windows device id
+windows-usb-forge gui
 ```
 
-`write` needs `--sha256` or the explicit `--i-know-unverified`. A hash that is supplied and does not match always stops the write.
-Set `WINDOWS_USB_FORGE_SIMULATE=1` to force simulation (commands are recorded, never run).
+`write` needs `--sha256` or the explicit `--i-know-unverified`; a supplied hash that does not match always stops the write. Other `write` options: `--force-split`, `--use-7z` (Linux: extract instead of mounting), `--workdir`, `--allow-fixed-disk` (also on `list-devices`).
 
-Exit codes: 0 ok · 1 error · 2 usage · 3 hash mismatch · 4 not compared · 5 needs admin/root · 6 confirmation failed · 7 missing tool · 8 device refused · 9 PC not ready (readiness).
+Exit codes: 0 ok · 1 error · 2 usage · 3 hash mismatch · 4 not compared · 5 needs admin/root · 6 confirmation failed · 7 missing tool · 8 device refused · 9 PC not ready (`readiness`).
 
-Linux tools used by `write`: `parted`, `wipefs`, `mkfs.vfat` (dosfstools), `mount`/`umount`, `rsync`, `wimlib-imagex` (package `wimtools`), optionally `7z`.
+`WINDOWS_USB_FORGE_SIMULATE=1` forces simulation: commands are recorded, never run.
 
-## Honest limits
+## Safety model
 
-- **ISO inspection:** Windows ISOs are UDF images; there is no full pure-Python UDF reader here. The tool detects ISO9660/UDF itself and lists files by running `7z` (preferred) or `bsdtar` (best effort; libarchive does not read UDF). Without either, `inspect` says "undetermined" instead of guessing. Editions are listed only with `--wim PATH` (via `wimlib-imagex info` or `dism`).
-- Linux mounts the ISO with `-t udf` explicitly (the default ISO9660 view of a Windows ISO is a stub); `--use-7z` extracts instead.
-- RAM is compared against what the OS reports (≈3.6 GiB counts as a 4 GB machine).
+- **Typed device id.** Before anything is erased you type the exact id (`/dev/sdb` or `PhysicalDrive2`). No default, no "yes to all". A confirmation is for that one device.
+- **Never the system disk.** Anything mounting `/`, `/boot`, `/home`, swap or the live medium, or stacked on them (LUKS/LVM); on Windows the boot/system disk and the disk holding the system drive. These are never offered.
+- **Internal disks and too-small drives are refused** (minimum 8 GB, or ISO size plus 512 MiB). Only the CLI's `--allow-fixed-disk` overrides the internal-disk rule; the GUI never does.
+- **Simulation first.** `write` is a dry run unless you add `--write`. The GUI starts with Simulation ON; in that mode no subprocess is started and no device is opened. A real run needs all of: simulation off, no `WINDOWS_USB_FORGE_SIMULATE`, typed confirmation, required tools, admin/root.
+- **Hash check against Microsoft's hash.** You paste the value from Microsoft's page; the tool never invents or downloads hashes. Without one, you must opt in explicitly.
+- **No telemetry, no network of its own.** The only external action is opening Microsoft's page in your browser when you ask, and only `https://*.microsoft.com` is allowed.
+- **No ISO bundled, no activation, no keys.**
 
-## No bypass in v0.1
+Report security problems as described in [SECURITY.md](SECURITY.md).
 
-The tool **only reports** readiness. It does not patch `boot.wim`, edit the registry or bypass the TPM / Secure Boot / CPU requirements, and that is out of scope for now. Roadmap: a documented, opt-in option with explicit warnings, only after an owner decision.
+## PC readiness and its limits
 
-## How it compares (checked 30 Dec 2026)
+`readiness` evaluates the **PC that is running the tool**, so run it on the PC you plan to install on (not on the one you are using to make the stick, unless it is the same). Each item is pass / warn / fail with a plain-language fix. It reports only what it could read; unknown values are warnings, not guesses.
 
-- **Rufus** (GPL, Windows only): creates Windows USBs, downloads official ISOs through the Fido script, and offers an "Extended Windows 11 installation (no TPM / no Secure Boot)" option that modifies `boot.wim`. It does not tell you whether the machine you will install on is Windows 11 ready, and its checksum feature is not tied to Microsoft's published hash.
-- **Ventoy**: keeps many ISOs on one stick.
-- **Microsoft Media Creation Tool**: first-party, Windows only, no bypass.
-- **balenaEtcher**: weak for Windows images.
+Limits: Microsoft's full list of supported CPUs **cannot be fully checked**. The CPU line is a hint (core count, clock, Intel generation, Ryzen series) and may be wrong for newer or unusual models. RAM is compared with what the OS reports (about 3.6 GiB counts as 4 GB). A good report does not guarantee Windows 11 will install. Readiness collection is untested on a real Windows PC.
 
-Windows USB Forge aims at the gap: cross-platform (including Linux and the >4 GiB `install.wim` vs FAT32 problem), a hash check against the value Microsoft shows, a readiness report for the target PC, automatic WIM splitting, and a safe, confirmed USB write.
+## install.wim larger than 4 GiB (FAT32)
 
-## Development
+FAT32 boots on any UEFI PC but cannot hold a file of 4 GiB or more. If `sources/install.wim` is larger (or its size is unknown), the tool splits it into `install.swm` parts of 3800 MiB:
 
-```
-PYTHONPATH=src python -m unittest discover -s tests -t . -v
-```
+- **Linux:** `wimlib-imagex split` (package `wimtools` on Debian/Ubuntu, `wimlib-utils` on Fedora, `wimlib` on Arch). Other tools used by `write`: `parted`, `wipefs`, `mkfs.vfat` (dosfstools), `mount`/`umount`, `rsync`, optionally `7z` (`--use-7z`, and for `inspect`).
+- **Windows:** `dism /Split-Image` (ships with Windows) plus PowerShell (`Mount-DiskImage`, `robocopy`).
 
-A CI template is in `ci/github-workflows/tests.yml` (Ubuntu + Windows, Python 3.8 and 3.12); copy it to `.github/workflows/` to enable it.
+Missing prerequisites are reported with install hints before anything is changed. `install.esd` over the limit cannot be split and is refused. An NTFS + UEFI:NTFS layout would avoid splitting but is not implemented.
 
-Copyright © 2026 Anthony Atencio / ElementX Corporation. MIT License.
+## No TPM / Secure Boot bypass in v0.1
+
+The tool only **reports** readiness. It does not patch `boot.wim`, edit the registry, or bypass the TPM, Secure Boot or CPU requirements. That is out of scope for v0.1. Roadmap: a documented, opt-in option with explicit warnings, only if and when the owner decides so.
+
+## Verified vs NOT verified
+
+**Verified** (recorded test runs): the unit test suite, which runs in simulation with fake command runners and simulated device lists, and a GUI smoke test (walks every wizard page) under `xvfb-run`.
+
+**NOT verified:**
+
+- a write to a real USB drive
+- a real Windows PC (readiness collection, Windows write path)
+- a real Microsoft ISO
+- real DISM, wimlib or 7z runs
+- an actual boot from the created stick
+- Python 3.8 (tests were run on a newer Python)
+- human visual review of the GUI
+- CI (the workflow template has not been run on GitHub)
+
+## Prior art / why this exists
+
+Checked 30 Dec 2026. Others are good at what they do; this project aims at a gap, not at replacing them.
+
+- **Rufus** (GPL, Windows only) is excellent on Windows. It writes Windows USBs, can download official ISOs through its Fido script, and has an "Extended Windows 11 installation" option that bypasses some requirements. It does not run on Linux.
+- **Ventoy** keeps many ISOs on one stick and boots them.
+- **Microsoft Media Creation Tool** is first-party, Windows only, and has no bypass.
+- **balenaEtcher** works poorly for Windows images.
+
+Windows USB Forge is MIT-licensed and cross-platform (Linux included, with the >4 GiB `install.wim` handling), checks the ISO against the hash Microsoft shows, and reports readiness of the target PC.
+
+## Roadmap
+
+- Opt-in, documented TPM / Secure Boot bypass (only on owner decision).
+- NTFS + UEFI:NTFS mode (no WIM split).
+- Windows Server images.
+- ChromeOS Flex Maker.
+- Linux Distro Burner.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Run the tests with `PYTHONPATH=src python -m unittest discover -s tests -t . -v` (add `xvfb-run -a` on a headless Linux to run the GUI tests). Changes: [CHANGELOG.md](CHANGELOG.md). Packaging: [docs/PACKAGING.md](docs/PACKAGING.md).
+
+CI: a workflow template is in `ci/github-workflows/tests.yml`; copy it to `.github/workflows/tests.yml` to enable it (this repository's tooling cannot write to `.github`).
+
+## Support the project
+
+Free and MIT. If it helps you, you can support it. Links are not set up yet:
+
+- GitHub Sponsors: TODO
+- Ko-fi: TODO
+- PayPal: TODO
+
+(`ci/FUNDING.yml.example` is a template; copy it to `.github/FUNDING.yml` once there are real handles.)
+
+## License
+
+MIT. Copyright © 2026 Anthony Atencio / ElementX Corporation. See [LICENSE](LICENSE).
